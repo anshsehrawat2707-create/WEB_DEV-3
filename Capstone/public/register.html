@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — ShopVerse</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main>
+    <div class="auth-wrapper">
+      <div class="auth-header">
+        <h2>Create Account</h2>
+        <p>Register as a shopping customer or store merchant.</p>
+      </div>
+
+      <div id="register-alert" class="alert alert-danger" style="display: none;"></div>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Full Name</label>
+          <input
+            type="text"
+            id="reg-name"
+            name="name"
+            class="form-control"
+            placeholder="Jane Doe"
+            required
+            autocomplete="name"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address</label>
+          <input
+            type="email"
+            id="reg-email"
+            name="email"
+            class="form-control"
+            placeholder="jane@example.com"
+            required
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-role">Account Type</label>
+          <select id="reg-role" name="role" class="form-control" required>
+            <option value="customer">Customer (Catalog & Orders)</option>
+            <option value="seller">Seller (Inventory & Fulfillment)</option>
+          </select>
+          <small style="color: var(--text-subtle); font-size: 11px;">Administrative accounts are provisioned via system seed only.</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <input
+            type="password"
+            id="reg-password"
+            name="password"
+            class="form-control"
+            placeholder="••••••••"
+            required
+            minlength="8"
+            autocomplete="new-password"
+          >
+          <small style="color: var(--text-subtle); font-size: 11px;">Minimum 8 characters with at least 1 letter and 1 number.</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm-password">Confirm Password</label>
+          <input
+            type="password"
+            id="reg-confirm-password"
+            name="confirmPassword"
+            class="form-control"
+            placeholder="••••••••"
+            required
+            minlength="8"
+            autocomplete="new-password"
+          >
+        </div>
+
+        <button type="submit" id="register-submit-btn" class="btn btn-primary btn-block btn-lg" style="margin-top: 1.5rem;">
+          Register
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem; font-size: 13px; color: var(--text-muted);">
+        Already have an account? <a href="/login.html">Sign in</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div>ShopVerse — Modern Inventory & Retail</div>
+      <div>Designed with clarity and restraint</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/register.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Socket.IO Event Monitor & Demo</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 900px; margin: 30px auto; padding: 20px; background: #f8fafc; color: #1e293b; }
+    h1 { color: #0f172a; margin-bottom: 8px; }
+    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    input, button, select { padding: 10px 14px; font-size: 14px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    input { width: 65%; margin-right: 10px; }
+    button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    button.disconnect { background: #ef4444; }
+    button.disconnect:hover { background: #dc2626; }
+    .status { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+    .connected { background: #dcfce7; color: #15803d; }
+    .disconnected { background: #fee2e2; color: #b91c1c; }
+    .log-container { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; font-family: Courier, monospace; font-size: 13px; height: 350px; overflow-y: auto; }
+    .log-entry { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #334155; }
+    .tag { font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
+    .tag-new { background: #10b981; color: white; }
+    .tag-status { background: #3b82f6; color: white; }
+    .tag-stock { background: #f59e0b; color: white; }
+  </style>
+</head>
+<body>
+  <h1>Socket.IO Real-Time Event Monitor</h1>
+  <p>Authenticate with a Customer, Seller, or Admin JWT Access Token to listen for live events.</p>
+
+  <div class="card">
+    <label><strong>JWT Access Token:</strong></label><br><br>
+    <input type="text" id="tokenInput" placeholder="Paste your Bearer token here...">
+    <button id="connectBtn" onclick="toggleConnect()">Connect</button>
+    <span id="statusBadge" class="status disconnected">Disconnected</span>
+  </div>
+
+  <div class="card">
+    <h3>Live Event Stream</h3>
+    <div id="logs" class="log-container">
+      <div style="color: #94a3b8;">Waiting for connection...</div>
+    </div>
+  </div>
+
+  <script>
+    let socket = null;
+
+    function log(type, tagClass, payload) {
+      const logs = document.getElementById('logs');
+      const time = new Date().toLocaleTimeString();
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = `<span style="color:#94a3b8;">[${time}]</span> <span class="tag ${tagClass}">${type}</span> <pre style="margin: 4px 0 0 0; color:#e2e8f0;">${JSON.stringify(payload, null, 2)}</pre>`;
+      logs.prepend(entry);
+    }
+
+    function toggleConnect() {
+      if (socket && socket.connected) {
+        socket.disconnect();
+        return;
+      }
+
+      const token = document.getElementById('tokenInput').value.trim();
+      if (!token) {
+        alert('Please enter a valid JWT access token.');
+        return;
+      }
+
+      socket = io({
+        auth: { token }
+      });
+
+      const badge = document.getElementById('statusBadge');
+      const btn = document.getElementById('connectBtn');
+
+      socket.on('connect', () => {
+        badge.className = 'status connected';
+        badge.innerText = 'Connected: ' + socket.id;
+        btn.innerText = 'Disconnect';
+        btn.className = 'disconnect';
+        log('SYSTEM', 'tag-status', { message: 'WebSocket handshake authenticated successfully!' });
+      });
+
+      socket.on('disconnect', (reason) => {
+        badge.className = 'status disconnected';
+        badge.innerText = 'Disconnected';
+        btn.innerText = 'Connect';
+        btn.className = '';
+        log('SYSTEM', 'tag-stock', { message: 'Disconnected: ' + reason });
+      });
+
+      socket.on('connect_error', (err) => {
+        alert('Connection error: ' + err.message);
+        badge.className = 'status disconnected';
+        badge.innerText = 'Auth Error';
+      });
+
+      // Listen for domain events
+      socket.on('order:new', (data) => log('ORDER:NEW', 'tag-new', data));
+      socket.on('order:status', (data) => log('ORDER:STATUS', 'tag-status', data));
+      socket.on('stock:low', (data) => log('STOCK:LOW', 'tag-stock', data));
+    }
+  </script>
+</body>
+</html>

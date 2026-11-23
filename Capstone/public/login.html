@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — ShopVerse</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main>
+    <div class="auth-wrapper">
+      <div class="auth-header">
+        <h2>Sign In</h2>
+        <p>Access your orders, cart, or inventory management.</p>
+      </div>
+
+      <!-- Quick Demo Login Helper (Subtle & Clean) -->
+      <div class="demo-credentials-box">
+        <div>Demo Profiles (1-Click Fill):</div>
+        <div class="demo-buttons-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="demo-customer-btn">Customer</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="demo-seller-btn">Seller</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="demo-admin-btn">Admin</button>
+        </div>
+      </div>
+
+      <!-- Alert for API errors -->
+      <div id="login-alert" class="alert alert-danger" style="display: none;"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <input
+            type="email"
+            id="login-email"
+            name="email"
+            class="form-control"
+            placeholder="name@example.com"
+            required
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input
+            type="password"
+            id="login-password"
+            name="password"
+            class="form-control"
+            placeholder="••••••••"
+            required
+            autocomplete="current-password"
+          >
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block btn-lg" style="margin-top: 1.5rem;">
+          Continue
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem; font-size: 13px; color: var(--text-muted);">
+        New to ShopVerse? <a href="/register.html">Create an account</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div>ShopVerse — Modern Inventory & Retail</div>
+      <div>Designed with clarity and restraint</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

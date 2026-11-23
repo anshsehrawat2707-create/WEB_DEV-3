@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merchant Portal — ShopVerse</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main>
+    <div class="container">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2>Merchant Portal</h2>
+          <p>Manage product catalog, fulfill incoming customer orders, and maintain stock.</p>
+        </div>
+        <button id="open-create-product-btn" class="btn btn-primary btn-sm">
+          + Add Product
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs-nav">
+        <button class="tab-btn active" data-tab="tab-products">My Products</button>
+        <button class="tab-btn" data-tab="tab-orders">Incoming Orders</button>
+        <button class="tab-btn" data-tab="tab-low-stock">
+          Low Stock Alerts <span id="low-stock-count-badge" class="badge badge-low-stock" style="margin-left: 0.4rem; display: none;">0</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: My Products -->
+      <div id="tab-products" class="tab-pane active">
+        <div class="table-responsive">
+          <table class="table" id="seller-products-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="seller-products-body">
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading products...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Incoming Orders -->
+      <div id="tab-orders" class="tab-pane">
+        <div class="table-responsive">
+          <table class="table" id="seller-orders-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Placed</th>
+                <th>Line Items</th>
+                <th>Destination</th>
+                <th>Status</th>
+                <th style="text-align: right;">Fulfillment</th>
+              </tr>
+            </thead>
+            <tbody id="seller-orders-body">
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading incoming orders...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Low-Stock List -->
+      <div id="tab-low-stock" class="tab-pane">
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">Inventory Restock Monitor</h3>
+          <p style="font-size: 13px;">
+            Products listed below are at or below their low stock threshold. Restock to prevent checkout rejections.
+          </p>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table" id="seller-low-stock-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Current Stock</th>
+                <th>Threshold</th>
+                <th style="text-align: right;">Restock</th>
+              </tr>
+            </thead>
+            <tbody id="seller-low-stock-body">
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">Checking inventory levels...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Create / Edit Product Modal -->
+  <div id="product-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="product-modal-title">Add Product</h3>
+        <button type="button" class="modal-close-btn" id="close-product-modal-btn">&times;</button>
+      </div>
+
+      <div id="product-modal-alert" class="alert alert-danger" style="display: none;"></div>
+
+      <form id="product-form">
+        <input type="hidden" id="prod-id" name="id">
+
+        <div class="form-group">
+          <label class="form-label" for="prod-name">Product Name *</label>
+          <input type="text" id="prod-name" name="name" class="form-control" placeholder="Product name" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prod-description">Description *</label>
+          <textarea id="prod-description" name="description" class="form-control" rows="3" placeholder="Specifications and details..." required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="prod-price">Price ($) *</label>
+            <input type="number" id="prod-price" name="price" class="form-control" min="0" step="0.01" placeholder="49.00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prod-category">Category *</label>
+            <select id="prod-category" name="category" class="form-control" required>
+              <option value="">Select Category</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="prod-stock">Stock Units *</label>
+            <input type="number" id="prod-stock" name="stock" class="form-control" min="0" step="1" placeholder="25" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prod-threshold">Low Stock Threshold</label>
+            <input type="number" id="prod-threshold" name="lowStockThreshold" class="form-control" min="0" step="1" placeholder="5" value="5">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prod-images">Image URL</label>
+          <input type="url" id="prod-images" name="images" class="form-control" placeholder="https://images.unsplash.com/...">
+          <small style="color: var(--text-subtle); font-size: 11px;">Public image URL or leave blank for default.</small>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" id="cancel-product-modal-btn">Cancel</button>
+          <button type="submit" id="save-product-btn" class="btn btn-primary btn-sm">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div>ShopVerse — Modern Inventory & Retail</div>
+      <div>Designed with clarity and restraint</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/seller.js"></script>
+</body>
+</html>
