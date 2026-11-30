@@ -14,7 +14,7 @@ import { slugify } from '../utils/slugify.js';
  * 2. 5 Categories
  * 3. 18 Products across the sellers (including low stock items)
  */
-const seedDatabase = async () => {
+export const seedDatabase = async ({ shouldDisconnect = true } = {}) => {
   try {
     logger.info('Starting comprehensive seed script...');
 
@@ -25,7 +25,9 @@ const seedDatabase = async () => {
       );
     }
 
-    await connectDB();
+    if (mongoose.connection.readyState !== 1) {
+      await connectDB();
+    }
 
     // ----------------------------------------------------
     // 1. Seed Users
@@ -351,11 +353,22 @@ const seedDatabase = async () => {
     logger.info('Database seeding completed successfully!');
   } catch (error) {
     logger.error(`Seed failed: ${error.message}`, error.stack);
-    process.exit(1);
+    if (shouldDisconnect) {
+      process.exit(1);
+    } else {
+      throw error;
+    }
   } finally {
-    await disconnectDB();
-    process.exit(0);
+    if (shouldDisconnect) {
+      await disconnectDB();
+      process.exit(0);
+    }
   }
 };
 
-seedDatabase();
+// Only execute immediately if run directly from CLI (e.g. node src/seed/seed.js)
+const isDirectRun =
+  process.argv[1] && process.argv[1].replace(/\\/g, '/').endsWith('src/seed/seed.js');
+if (isDirectRun) {
+  seedDatabase({ shouldDisconnect: true });
+}
